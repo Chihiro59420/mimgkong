@@ -3,9 +3,10 @@
 
 ## 0. 計畫目的與實作邊界
 
-本實作計畫依據最新 `PRD.md`，規劃鳴空 mimgkong 的兩頁節日形象官網：
+本實作計畫依據最新 `PRD.md`，規劃鳴空 mimgkong 的三頁節日形象官網：
 
 - `index.html`：節日互動裝置。
+- `music christmas tree.html`：音樂聖誕樹與歌單。
 - `memory.html`：相簿。
 
 本階段只規劃專案結構、頁面架構、樣式系統、互動模組、圖片素材與驗收方式。
@@ -27,10 +28,13 @@
 ```text
 mimgkong/
 ├── index.html
+├── music christmas tree.html
 ├── memory.html
 ├── style.css
 ├── script.js
+├── audio/
 └── img/
+    ├── music-covers/
     ├── hero-particle-atmosphere.webp
     ├── memory-001.webp
     ├── memory-002.webp
@@ -53,6 +57,10 @@ mimgkong/
 - 互動提示。
 - 30 秒完成狀態容器。
 - 導向相簿的連結。
+
+#### `music christmas tree.html`
+
+沿用首頁的粒子樹與照片互動，並透過歌單播放本機音檔。每首歌的音檔與封面分別放在 `audio/` 和 `img/music-covers/`。
 
 #### `memory.html`
 
@@ -87,6 +95,7 @@ mimgkong/
 - 特殊粒子照片揭示。
 - 30 秒完成判定。
 - 手機版粒子降級。
+- 音樂頁的選曲、播放、暫停、切歌與進度控制。
 - 未來互動功能模組預留。
 
 #### `img/`
@@ -261,7 +270,7 @@ mimgkong/
 - 保留必要的狀態轉換。
 - 不影響導覽、照片瀏覽與頁面閱讀。
 
-## 4. 兩個分頁的區塊拆解
+## 4. 三個分頁的區塊拆解
 
 ### 4.1 `index.html` 區塊階層
 
@@ -271,6 +280,7 @@ index.html
 │   └── nav
 │       ├── 鳴空 mimgkong 品牌識別
 │       ├── 節日互動裝置
+│       ├── 音樂聖誕樹
 │       └── 相簿
 ├── main
 │   ├── section.hero
@@ -333,6 +343,7 @@ memory.html
 │   └── nav
 │       ├── 鳴空 mimgkong 品牌識別
 │       ├── 節日互動裝置
+│       ├── 音樂聖誕樹
 │       └── 相簿
 ├── main
 │   ├── section.page-hero
@@ -353,11 +364,18 @@ memory.html
 - 第一版不提供登入、上傳、編輯或刪除。
 - 相簿內容由開發者直接更新專案內的靜態素材與頁面。
 
+### 4.3 `music christmas tree.html` 音樂聖誕樹
+
+- 桌機左側放可捲動的歌單，右側保留完整粒子樹。窄螢幕可由首屏跳至樹下方的歌單。
+- 歌單以靜態 HTML 配對本機音檔、唱片封面和顯示曲名，供使用者進頁後自由點選。
+- 歌單使用一個原生 audio 元件，支援播放、暫停、上一首、下一首和進度調整。曲目結束時接續下一首，最後一首結束後停住。
+- 播放狀態與粒子探索各自運作。離開音樂頁時暫停。
+
 ## 5. 共用 Navbar 結構與 class 命名規範
 
 ### 5.1 共用 Navbar 語意結構
 
-兩頁皆使用以下共用結構概念：
+三頁皆使用以下共用結構概念：
 
 ```text
 header
@@ -366,6 +384,7 @@ header
     ├── 手機版選單按鈕
     └── 導覽連結清單
         ├── 節日互動裝置連結
+        ├── 音樂聖誕樹連結
         └── 相簿連結
 ```
 
@@ -376,6 +395,7 @@ header
 | 導覽名稱 | 相對路徑 |
 | --- | --- |
 | 節日互動裝置 | `./index.html` |
+| 音樂聖誕樹 | `./music%20christmas%20tree.html` |
 | 相簿 | `./memory.html` |
 
 共用資源路徑：
@@ -450,6 +470,10 @@ header
 - 「節日互動裝置」使用 `is-active`。
 - 設定 `aria-current="page"`。
 - 「相簿」不可顯示 active。
+
+`music christmas tree.html`：
+
+- 「音樂聖誕樹」使用 `is-active`，並設定 `aria-current="page"`。
 
 `memory.html`：
 
@@ -621,13 +645,13 @@ memory-101.webp
 ### 8.3 首頁與相簿資料一致性
 
 - 首頁特殊粒子與相簿共用 `img/` 裡的圖片檔案，首頁揭示的每張照片皆可在相簿找到。
-- 刪除或替換首頁也會使用的照片時，同步更新兩頁的圖片引用、替代文字與首頁短語。
+- 刪除或替換首頁也會使用的照片時，同步更新相關頁面的圖片引用、替代文字與首頁短語。
 
 ## 9. 驗收標準
 
 ### 9.1 檔案結構
 
-- [ ] 根目錄只有 `index.html`、`memory.html`、`style.css`、`script.js` 與 `img/`。
+- [ ] 網站使用 `index.html`、`music christmas tree.html`、`memory.html`、共用樣式與腳本，以及 `img/`、`audio/` 靜態素材。
 - [ ] 沒有 `package.json`。
 - [ ] 沒有 `node_modules/`。
 - [ ] 沒有 Vue、React、Next.js、Vite、Tailwind 或其他框架檔案。
@@ -637,8 +661,8 @@ memory-101.webp
 
 - [ ] `index.html` 可連結至 `memory.html`。
 - [ ] `memory.html` 可連結回 `index.html`。
-- [ ] 兩頁使用相同 Navbar。
-- [ ] 兩頁使用正確相對路徑。
+- [ ] 三頁使用相同 Navbar。
+- [ ] 三頁使用正確相對路徑。
 - [ ] 當前頁面只有一個 active 導覽項目。
 - [ ] active 導覽項目包含 `aria-current="page"`。
 - [ ] 手機版 Navbar 可正常開合。
@@ -679,6 +703,13 @@ memory-101.webp
 - [ ] 圖片具備適當替代文字。
 - [ ] 動畫支援 `prefers-reduced-motion`。
 - [ ] 導覽列狀態可被輔助技術辨識。
+
+### 9.6 音樂聖誕樹
+
+- [ ] 歌單中的本機音檔可各自點選並呈現其唱片封面。
+- [ ] 播放、暫停、上一首、下一首與進度調整可使用。
+- [ ] 播放音樂時可繼續探索照片。
+- [ ] 桌機歌單在樹左側，窄螢幕可跳到樹下方的歌單。
 
 ## 10. 尚未定義清楚的細節與提問
 

@@ -90,6 +90,8 @@
   const hint = document.querySelector(".interaction-hint");
   const copy = document.querySelector(".hero__copy");
   const header = document.querySelector(".site-header");
+  const playlist = document.querySelector(".music-playlist");
+  const sidePlaylist = playlist && window.matchMedia("(min-width: 960px)");
   const completion = document.querySelector(".completion-message");
   const sparksLayer = stage.querySelector(".particle-tree__sparks");
   const photo = stage.querySelector(".particle-tree__photo");
@@ -610,6 +612,8 @@
     const mobile = narrow || (coarsePointer.matches && width <= 1100);
     const copyBottom = copyBounds.bottom - bounds.top;
     const headerBottom = header.getBoundingClientRect().bottom - bounds.top;
+    const treeLeft = sidePlaylist?.matches ? playlist.getBoundingClientRect().right - bounds.left + 18 : 0;
+    const treeWidth = Math.max(1, width - treeLeft);
     const top = mobile
       ? Math.min(copyBottom + 12, height * 0.46)
       : headerBottom + 11;
@@ -625,9 +629,10 @@
       copyBottom,
       copyRight: copyBounds.right - bounds.left,
       headerBottom,
-      centerX: width * (mobile ? 0.5 : 0.545),
+      treeLeft,
+      centerX: treeLeft ? treeLeft + treeWidth / 2 : width * (mobile ? 0.5 : 0.545),
       centerY: top + availableHeight * 0.5,
-      scaleX: Math.min(width * (mobile ? 0.98 : 0.91), scaleY * (mobile ? 1.08 : 1.27)),
+      scaleX: Math.min(treeWidth * (mobile ? 0.98 : 0.91), scaleY * (mobile ? 1.08 : 1.27)),
       scaleY,
       travelX: mobile ? 0.61 : 1,
       ratio: Math.min(window.devicePixelRatio || 1, mobile ? 1.4 : 1.65, Math.sqrt(2_800_000 / (width * height))),
@@ -817,8 +822,8 @@
       const margin = 10;
       placement.width = photo.offsetWidth;
       placement.height = photo.offsetHeight;
-      placement.minX = margin;
-      placement.maxX = Math.max(margin, layout.width - placement.width - margin);
+      placement.minX = layout.treeLeft + margin;
+      placement.maxX = Math.max(placement.minX, layout.width - placement.width - margin);
       placement.minY = Math.max(layout.headerBottom, -stageTop) + margin;
       placement.maxY = Math.max(placement.minY,
         Math.min(layout.height, window.innerHeight - stageTop) - placement.height - margin);
@@ -1090,5 +1095,121 @@
   const observer = new ResizeObserver(measureScene);
   observer.observe(stage);
   observer.observe(copy);
+  if (playlist) observer.observe(playlist);
   measureScene();
+})();
+
+(() => {
+  const playlist = document.querySelector(".music-playlist");
+  if (!playlist) return;
+
+  const audio = playlist.querySelector(".music-playlist__audio");
+  const playButton = playlist.querySelector(".music-playlist__play");
+  const previousButton = playlist.querySelector(".music-playlist__previous");
+  const nextButton = playlist.querySelector(".music-playlist__next");
+  const progress = playlist.querySelector(".music-playlist__progress");
+  const elapsed = playlist.querySelector(".music-playlist__elapsed");
+  const duration = playlist.querySelector(".music-playlist__duration");
+  const status = playlist.querySelector(".music-playlist__status");
+  const tracks = Array.from(playlist.querySelectorAll(".music-track"), (button) => ({
+    button,
+    title: button.querySelector(".music-track__title").textContent,
+    source: button.dataset.audio,
+  }));
+  let currentIndex = -1;
+  let playRequest = 0;
+
+  function formatTime(seconds) {
+    const wholeSeconds = Math.floor(seconds);
+    const minutes = Math.floor(wholeSeconds / 60);
+    return `${minutes}:${String(wholeSeconds % 60).padStart(2, "0")}`;
+  }
+
+  function updateTimeline() {
+    const length = audio.duration;
+    const canSeek = Number.isFinite(length) && length > 0;
+    const position = canSeek ? Math.min(audio.currentTime, length) : 0;
+    elapsed.textContent = formatTime(position);
+    duration.textContent = canSeek ? formatTime(length) : "–:––";
+    progress.disabled = !canSeek;
+    progress.max = canSeek ? length : 1;
+    progress.value = position;
+    progress.style.setProperty("--played", canSeek ? `${position / length * 100}%` : "0%");
+    progress.setAttribute("aria-valuetext", canSeek ? `${elapsed.textContent} / ${duration.textContent}` : elapsed.textContent);
+  }
+
+  function updatePlayback() {
+    const playing = !audio.paused && !audio.ended;
+    playButton.classList.toggle("is-playing", playing);
+    playButton.setAttribute("aria-label", playing ? "暫停" : "播放");
+
+    tracks.forEach(({ button, title }, index) => {
+      const current = index === currentIndex;
+      const trackPlaying = current && playing;
+      if (current) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+      button.classList.toggle("is-playing", trackPlaying);
+      button.setAttribute("aria-label", `${trackPlaying ? "暫停" : "播放"} ${title}`);
+    });
+  }
+
+  function playTrack(index) {
+    const request = ++playRequest;
+    status.textContent = "";
+    if (index !== currentIndex) {
+      currentIndex = index;
+      audio.src = tracks[index].source;
+      updateTimeline();
+    } else if (audio.error) {
+      audio.load();
+    }
+    updatePlayback();
+    audio.play().catch((error) => {
+      if (request === playRequest && error.name !== "AbortError") {
+        status.textContent = "無法播放這首歌，請再試一次。";
+        updatePlayback();
+      }
+    });
+  }
+
+  function pausePlayback() {
+    playRequest++;
+    audio.pause();
+  }
+
+  function toggleTrack(index) {
+    if (index === currentIndex && !audio.paused && !audio.ended) pausePlayback();
+    else playTrack(index);
+  }
+
+  function playAdjacent(step) {
+    const next = currentIndex < 0
+      ? (step > 0 ? 0 : tracks.length - 1)
+      : (currentIndex + step + tracks.length) % tracks.length;
+    playTrack(next);
+  }
+
+  tracks.forEach(({ button }, index) => {
+    button.addEventListener("click", () => toggleTrack(index));
+  });
+  playButton.addEventListener("click", () => toggleTrack(Math.max(0, currentIndex)));
+  previousButton.addEventListener("click", () => playAdjacent(-1));
+  nextButton.addEventListener("click", () => playAdjacent(1));
+  progress.addEventListener("input", () => {
+    audio.currentTime = Number(progress.value);
+    updateTimeline();
+  });
+  for (const type of ["loadedmetadata", "durationchange", "emptied", "timeupdate"]) {
+    audio.addEventListener(type, updateTimeline);
+  }
+  audio.addEventListener("play", updatePlayback);
+  audio.addEventListener("pause", updatePlayback);
+  audio.addEventListener("ended", () => {
+    if (currentIndex + 1 < tracks.length) playTrack(currentIndex + 1);
+    else updatePlayback();
+  });
+  window.addEventListener("pagehide", pausePlayback);
+
+  updateTimeline();
+  updatePlayback();
 })();
