@@ -292,11 +292,7 @@ img {
   line-height: 1.85;
 }
 
-.interaction-hint:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.15rem 0.6rem;
+.interaction-hint {
   margin-block-start: 0.3rem;
   color: var(--color-highlight);
   font-size: 0.78rem;
@@ -304,19 +300,6 @@ img {
 
 .interaction-hint__touch {
   display: none;
-}
-
-.interaction-hint__start {
-  min-block-size: 2.75rem;
-  padding: 0.28rem 0.35rem;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-  cursor: pointer;
 }
 
 .completion-message {
@@ -406,10 +389,6 @@ img {
   inset: 0 auto auto 0;
   inline-size: 1.4rem;
   block-size: 1.4rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
   color: var(--color-highlight);
   pointer-events: none;
 }
@@ -437,6 +416,7 @@ img {
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   background: currentColor;
   opacity: 0.72;
+  transition: scale var(--transition-fast);
 }
 
 .particle-tree.is-exploring .particle-tree__spark::after {
@@ -449,12 +429,23 @@ img {
   animation: spark-glow 2.8s ease-in-out var(--spark-delay, 0s) infinite alternate;
 }
 
-.particle-tree__spark:focus-visible::before,
-.particle-tree__spark[aria-expanded="true"]::before {
+.particle-tree__spark.is-selected::before {
   inline-size: 1.5rem;
   block-size: 1.5rem;
   border: 1px solid currentColor;
   opacity: 1;
+}
+
+.particle-tree.is-exploring .particle-tree__spark.is-near::before {
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
+  border: 1px solid currentColor;
+  opacity: 1;
+  animation: none;
+}
+
+.particle-tree__spark.is-near::after {
+  scale: 1.9;
 }
 
 @keyframes spark-glow {
@@ -474,7 +465,8 @@ img {
   color: var(--color-bg);
   box-shadow: 0 0.9rem 2rem var(--color-shadow);
   opacity: 1;
-  scale: 1;
+  scale: var(--photo-scale, 1);
+  transform-origin: var(--photo-origin, center);
   transition: opacity var(--transition-fast), scale var(--transition-fast), display var(--transition-fast) allow-discrete;
 }
 
@@ -485,7 +477,7 @@ img {
 }
 
 .particle-tree__photo.is-preview {
-  inline-size: clamp(8.5rem, 17vw, 14rem);
+  inline-size: clamp(9.25rem, 19vw, 16rem);
   pointer-events: none;
 }
 

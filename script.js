@@ -88,7 +88,6 @@
   const narrowViewport = window.matchMedia("(width < 769px)");
   const coarsePointer = window.matchMedia("(pointer: coarse)");
   const hint = document.querySelector(".interaction-hint");
-  const startButton = hint.querySelector(".interaction-hint__start");
   const copy = document.querySelector(".hero__copy");
   const header = document.querySelector(".site-header");
   const completion = document.querySelector(".completion-message");
@@ -268,8 +267,8 @@
   const activityGrace = 5_000;
   const scatterDuration = 1_080;
   const gatherDuration = 720;
-  const rightButton = 2;
-  const rightButtonMask = 2;
+  const primaryMouseButton = 0;
+  const primaryMouseButtonMask = 1;
   const theme = getComputedStyle(stage);
   const palette = ["--color-primary", "--color-highlight"].map((property) => {
     const color = theme.getPropertyValue(property).trim().slice(1);
@@ -291,7 +290,7 @@
   let activeUntil = 0;
   let activeTime = 0;
   let complete = false;
-  let rightPointerId = null;
+  let heldMousePointerId = null;
   let hoverSpark = null;
   let hoverSince = 0;
   let touchGesture = null;
@@ -720,7 +719,7 @@
 
   function createSparks() {
     const rowCount = 18;
-    const buttons = document.createDocumentFragment();
+    const markers = document.createDocumentFragment();
     const sparks = [];
 
     // Give wider branches more points while keeping every point's hit area distinct.
@@ -734,18 +733,13 @@
         const [id, alt, phrase] = memories[index];
         const jitter = (index * 37 % 97) / 97 - 0.5;
         const column = count === 1 ? 0 : 2 * (index - first) / (count - 1) - 1;
-        const button = document.createElement("button");
-        button.className = "particle-tree__spark";
-        button.type = "button";
-        button.tabIndex = index === 0 ? 0 : -1;
-        button.setAttribute("aria-label", `探索星光 ${index + 1}`);
-        button.setAttribute("aria-controls", photo.id);
-        button.setAttribute("aria-expanded", "false");
-        button.style.setProperty("--spark-delay", `${(index % 13) * -0.23}s`);
-        buttons.append(button);
+        const marker = document.createElement("span");
+        marker.className = "particle-tree__spark";
+        marker.style.setProperty("--spark-delay", `${(index % 13) * -0.23}s`);
+        markers.append(marker);
 
         sparks.push({
-          id, alt, phrase, button, height,
+          id, alt, phrase, marker, height,
           column: column * 0.96 + jitter * 0.8 / count,
           verticalOffset: jitter * 0.025,
           x: 0, y: 0,
@@ -753,7 +747,7 @@
       }
     }
 
-    sparksLayer.append(buttons);
+    sparksLayer.append(markers);
     return sparks;
   }
 
@@ -771,7 +765,7 @@
         + (spark.height - 0.46) * motion.spread * 0.085;
       spark.x = layout.centerX + spark.column * width;
       spark.y = layout.centerY + y * layout.scaleY;
-      spark.button.style.transform = `translate3d(${spark.x.toFixed(1)}px, ${spark.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      spark.marker.style.transform = `translate3d(${spark.x.toFixed(1)}px, ${spark.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
     }
 
     positionedSpread = motion.spread;
@@ -800,6 +794,20 @@
       [sides[index], sides[swap]] = [sides[swap], sides[index]];
     }
     return sides;
+  }
+
+  function photoZoom(placement, side, x, y) {
+    const { width, height, minX, maxX, minY, maxY } = placement;
+    // Grow away from the spark and split the perpendicular growth across the available space.
+    const leftRoom = side === "right" ? 0 : x - minX;
+    const topRoom = side === "bottom" ? 0 : y - minY;
+    const horizontalRoom = leftRoom + (side === "left" ? 0 : maxX - x);
+    const verticalRoom = topRoom + (side === "top" ? 0 : maxY - y);
+    return {
+      scale: Math.min(1.5, 1 + horizontalRoom / width, 1 + verticalRoom / height),
+      originX: horizontalRoom ? width * leftRoom / horizontalRoom : width / 2,
+      originY: verticalRoom ? height * topRoom / verticalRoom : height / 2,
+    };
   }
 
   function positionPhoto(spark, remeasure = false) {
@@ -836,22 +844,35 @@
         && y < layout.copyBottom && y + height > layout.copyTop;
       const shift = Math.abs(x - position.x) + Math.abs(y - position.y);
       const cost = shift + (overlapsCopy ? width + height : 0);
-      if (!best || cost < best.cost) best = { side, x, y, cost };
+      const zoom = exploration === "mouse" ? photoZoom(placement, side, x, y) : null;
+      const candidate = { side, x, y, cost, zoom };
       // Keep the first chosen side while it still fits as the spark moves.
       if (side === placement.side && cost === 0) {
-        best = { side, x, y, cost };
+        best = candidate;
         break;
+      }
+      if (!best || cost < best.cost || (cost === best.cost && zoom?.scale >= 1.2 && best.zoom?.scale < 1.2)) {
+        best = candidate;
       }
     }
 
+    const scale = placement.zoomed && best.zoom ? best.zoom.scale : 1;
+    const originX = best.zoom?.originX ?? width / 2;
+    const originY = best.zoom?.originY ?? height / 2;
     placement.side = best.side;
+    placement.left = best.x - originX * (scale - 1);
+    placement.top = best.y - originY * (scale - 1);
+    placement.right = placement.left + width * scale;
+    placement.bottom = placement.top + height * scale;
     photo.style.setProperty("--photo-x", `${best.x}px`);
     photo.style.setProperty("--photo-y", `${best.y}px`);
+    photo.style.setProperty("--photo-origin", `${originX}px ${originY}px`);
+    photo.style.setProperty("--photo-scale", String(scale));
   }
 
   function showPhoto(spark) {
     if (activeSpark !== spark) {
-      activeSpark?.button.setAttribute("aria-expanded", "false");
+      activeSpark?.marker.classList.remove("is-selected");
       const image = new Image(300, 200);
       image.alt = spark.alt;
       image.decoding = "async";
@@ -863,7 +884,7 @@
       }
       photoImage = image;
       caption.textContent = spark.phrase;
-      photoPlacement = { side: null, sides: shufflePhotoSides() };
+      photoPlacement = { side: null, sides: shufflePhotoSides(), zoomed: false };
     }
 
     activeSpark = spark;
@@ -871,26 +892,46 @@
     photo.classList.toggle("is-preview", preview);
     photo.hidden = false;
     photo.inert = preview;
-    spark.button.setAttribute("aria-expanded", "true");
+    spark.marker.classList.add("is-selected");
     positionPhoto(spark, true);
   }
 
   function hidePhoto() {
     if (!activeSpark) return;
-    if (photo.contains(document.activeElement)) activeSpark.button.focus({ preventScroll: true });
-    activeSpark.button.setAttribute("aria-expanded", "false");
+    if (photo.contains(document.activeElement)) stage.closest("main").focus({ preventScroll: true });
+    activeSpark.marker.classList.remove("is-selected");
     photo.inert = true;
     photo.hidden = true;
     activeSpark = null;
     photoPlacement = null;
   }
 
+  function highlightSpark(spark, now = 0) {
+    if (spark === hoverSpark) return;
+    hoverSpark?.marker.classList.remove("is-near");
+    hoverSpark = spark;
+    hoverSpark?.marker.classList.add("is-near");
+    hoverSince = now;
+  }
+
   function updateMousePhoto(now) {
-    const next = cursor.inside ? nearestSpark(cursor, 18) : null;
-    if (next !== hoverSpark) {
-      hoverSpark = next;
-      hoverSince = now;
+    if (cursor.inside && photoPlacement) {
+      const { left, top, right, bottom, zoomed } = photoPlacement;
+      const padding = zoomed ? 6 : 3;
+      const nearPhoto = cursor.x >= left - padding && cursor.x <= right + padding
+        && cursor.y >= top - padding && cursor.y <= bottom + padding;
+      if (nearPhoto !== zoomed) {
+        photoPlacement.zoomed = nearPhoto;
+        positionPhoto(activeSpark);
+      }
+      if (nearPhoto) {
+        highlightSpark(activeSpark, now);
+        return;
+      }
     }
+
+    const next = cursor.inside ? nearestSpark(cursor, 18) : null;
+    highlightSpark(next, now);
     if (!next) {
       hidePhoto();
     } else if (next !== activeSpark && now - hoverSince >= 75) {
@@ -909,26 +950,27 @@
     cursor.inside = point.x >= 0 && point.x <= layout.width && point.y >= 0 && point.y <= layout.height;
   }
 
-  function endRightHold() {
-    if (rightPointerId === null) return;
-    const pointerId = rightPointerId;
-    rightPointerId = null;
+  function endMouseHold() {
+    if (heldMousePointerId === null) return;
+    const pointerId = heldMousePointerId;
+    heldMousePointerId = null;
     cursor.inside = false;
-    hoverSpark = null;
+    highlightSpark(null);
     hidePhoto();
     setExploration(null);
     if (stage.hasPointerCapture(pointerId)) stage.releasePointerCapture(pointerId);
   }
 
   function beginPointer(event) {
-    if (!event.isPrimary || rightPointerId !== null) return;
+    if (!event.isPrimary || heldMousePointerId !== null) return;
     const point = localPoint(event);
 
-    if (event.pointerType === "mouse" && event.button === rightButton) {
+    if (event.pointerType === "mouse" && event.button === primaryMouseButton) {
+      if (photo.contains(event.target)) return;
       event.preventDefault();
       hidePhoto();
-      rightPointerId = event.pointerId;
-      hoverSpark = null;
+      heldMousePointerId = event.pointerId;
+      highlightSpark(null);
       updateCursor(point);
       setExploration("mouse");
       stage.setPointerCapture(event.pointerId);
@@ -946,15 +988,15 @@
   function trackPointer(event) {
     if (!event.isPrimary) return;
     if (event.pointerType === "mouse") {
-      if (rightPointerId !== event.pointerId) {
-        if (rightPointerId === null && exploration && (event.movementX || event.movementY)) {
+      if (heldMousePointerId !== event.pointerId) {
+        if (heldMousePointerId === null && exploration && (event.movementX || event.movementY)) {
           hidePhoto();
           setExploration(null);
         }
         return;
       }
-      if (!(event.buttons & rightButtonMask)) {
-        endRightHold();
+      if (!(event.buttons & primaryMouseButtonMask)) {
+        endMouseHold();
         return;
       }
       updateCursor(localPoint(event));
@@ -989,84 +1031,47 @@
   }
 
   const sparks = createSparks();
-  let keyboardIndex = 0;
-
-  function focusSpark(index) {
-    sparks[keyboardIndex].button.tabIndex = -1;
-    keyboardIndex = index;
-    const button = sparks[index].button;
-    button.tabIndex = 0;
-    button.focus({ preventScroll: true });
-  }
 
   stage.addEventListener("pointerdown", beginPointer);
   stage.addEventListener("pointermove", trackPointer, { passive: true });
   stage.addEventListener("pointerleave", () => { cursor.inside = false; });
   stage.addEventListener("pointerup", finishTouch, { passive: true });
   stage.addEventListener("pointercancel", (event) => {
-    if (event.pointerId === rightPointerId) endRightHold();
+    if (event.pointerId === heldMousePointerId) endMouseHold();
     if (event.pointerId === touchGesture?.id) {
       touchGesture = null;
       cursor.inside = false;
     }
   });
   stage.addEventListener("lostpointercapture", (event) => {
-    if (event.pointerId === rightPointerId) endRightHold();
+    if (event.pointerId === heldMousePointerId) endMouseHold();
   });
 
-  stage.addEventListener("contextmenu", (event) => {
-    if (event.button === rightButton || rightPointerId !== null) event.preventDefault();
-  });
   window.addEventListener("pointerup", (event) => {
-    if (event.pointerId === rightPointerId && (event.button === rightButton || !(event.buttons & rightButtonMask))) {
-      endRightHold();
+    if (event.pointerId === heldMousePointerId && (event.button === primaryMouseButton || !(event.buttons & primaryMouseButtonMask))) {
+      endMouseHold();
     }
   });
   window.addEventListener("mouseup", (event) => {
-    if (event.button === rightButton) endRightHold();
+    if (event.button === primaryMouseButton) endMouseHold();
   });
-  window.addEventListener("blur", endRightHold);
+  window.addEventListener("blur", endMouseHold);
   window.addEventListener("scroll", () => {
     if (activeSpark) positionPhoto(activeSpark, true);
   }, { passive: true });
 
-  startButton.addEventListener("click", (event) => {
-    if (rightPointerId !== null) return;
-    if (event.detail === 0) setExploration("keyboard");
-    focusSpark(keyboardIndex);
-  });
-  sparksLayer.addEventListener("keydown", (event) => {
-    if (rightPointerId !== null) return;
-    const steps = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
-    let index = keyboardIndex + (steps[event.key] || 0);
-    if (event.key === "Home") index = 0;
-    else if (event.key === "End") index = sparks.length - 1;
-    else if (!steps[event.key]) return;
-    event.preventDefault();
-    setExploration("keyboard");
-    hidePhoto();
-    focusSpark((index + sparks.length) % sparks.length);
-  });
-  sparksLayer.addEventListener("click", (event) => {
-    if (event.detail !== 0 || rightPointerId !== null) return;
-    const spark = sparks[keyboardIndex];
-    if (event.target !== spark.button) return;
-    setExploration("keyboard");
-    showPhoto(spark);
-    closeButton.focus({ preventScroll: true });
-  });
   closeButton.addEventListener("click", hidePhoto);
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || event.defaultPrevented || (!exploration && !activeSpark)) return;
     event.preventDefault();
-    if (rightPointerId !== null) endRightHold();
+    if (heldMousePointerId !== null) endMouseHold();
     else if (activeSpark) hidePhoto();
     else setExploration(null);
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       lastTick = 0;
-      endRightHold();
+      endMouseHold();
       cancelAnimationFrame(frame);
       frame = 0;
       activeUntil = 0;
