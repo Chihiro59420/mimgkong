@@ -1121,8 +1121,10 @@
     title: button.querySelector(".music-track__title").textContent,
     source: button.dataset.audio,
   }));
+  const autoplayIndex = tracks.findIndex(({ button }) => button.hasAttribute("data-autoplay"));
   let currentIndex = -1;
   let playRequest = 0;
+  let autoplayPending = false;
 
   function formatTime(seconds) {
     const wholeSeconds = Math.floor(seconds);
@@ -1158,9 +1160,11 @@
     });
   }
 
-  function playTrack(index) {
+  function playTrack(index, { automatic = false } = {}) {
     const request = ++playRequest;
+    autoplayPending = false;
     status.textContent = "";
+    status.classList.remove("is-hint");
     if (index !== currentIndex) {
       currentIndex = index;
       audio.src = tracks[index].source;
@@ -1170,16 +1174,33 @@
     }
     updatePlayback();
     audio.play().catch((error) => {
-      if (request === playRequest && error.name !== "AbortError") {
+      if (request !== playRequest || error.name === "AbortError") return;
+      if (automatic && error.name === "NotAllowedError") {
+        autoplayPending = true;
+        status.classList.add("is-hint");
+        status.textContent = `點一下螢幕或按播放鍵，即可開始播放 ${tracks[index].title}。`;
+      } else {
         status.textContent = "無法播放這首歌，請再試一次。";
-        updatePlayback();
       }
+      updatePlayback();
     });
   }
 
   function pausePlayback() {
     playRequest++;
+    if (autoplayPending) {
+      autoplayPending = false;
+      status.textContent = "";
+      status.classList.remove("is-hint");
+    }
     audio.pause();
+  }
+
+  function retryAutoplay(event) {
+    if (!autoplayPending || !event.isTrusted || !event.isPrimary || event.button !== 0) return;
+    if (event.type === "pointerdown" && event.pointerType !== "mouse") return;
+    if (event.target.closest("a, button, input")) return;
+    playTrack(autoplayIndex, { automatic: true });
   }
 
   function toggleTrack(index) {
@@ -1209,12 +1230,14 @@
   }
   audio.addEventListener("play", updatePlayback);
   audio.addEventListener("pause", updatePlayback);
-  audio.addEventListener("ended", () => {
-    if (currentIndex + 1 < tracks.length) playTrack(currentIndex + 1);
-    else updatePlayback();
-  });
+  audio.addEventListener("ended", updatePlayback);
   window.addEventListener("pagehide", pausePlayback);
 
   updateTimeline();
   updatePlayback();
+  if (autoplayIndex >= 0) {
+    document.addEventListener("pointerdown", retryAutoplay);
+    document.addEventListener("pointerup", retryAutoplay);
+    playTrack(autoplayIndex, { automatic: true });
+  }
 })();

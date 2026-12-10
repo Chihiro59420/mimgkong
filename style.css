@@ -302,6 +302,10 @@ img {
   display: none;
 }
 
+.interaction-hint__autoplay {
+  display: block;
+}
+
 .completion-message {
   position: absolute;
   inset-block-start: 100%;
@@ -774,6 +778,10 @@ img {
   color: var(--color-danger);
   font-size: 0.78rem;
   text-align: center;
+}
+
+.music-playlist__status.is-hint {
+  color: var(--color-text-muted);
 }
 
 .music-playlist__status:not(:empty) {
