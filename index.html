@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="鳴空 mimgkong 的聖誕節網站。從冬夜的星光走進相簿，翻看和朋友一起度過的時光。">
+  <title>星光裡的聖誕樹｜鳴空 mimgkong</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body class="page-home">
+  <a class="skip-link" href="#main-content">跳到主要內容</a>
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <nav class="site-nav" aria-label="主要導覽">
+        <a class="site-brand" href="./index.html" aria-label="鳴空 mimgkong 首頁">
+          <span class="site-brand__mark" aria-hidden="true">✦</span>
+          <span class="site-brand__name">鳴空 <span lang="en">mimgkong</span></span>
+        </a>
+        <button class="site-nav__toggle" type="button" aria-controls="site-nav-links" aria-expanded="false" aria-label="開啟選單" hidden>
+          <span class="site-nav__icon" aria-hidden="true"></span>
+        </button>
+        <ul class="site-nav__list" id="site-nav-links">
+          <li class="site-nav__item"><a class="site-nav__link active is-active" href="./index.html" aria-current="page">節日互動裝置</a></li>
+          <li class="site-nav__item"><a class="site-nav__link" href="./memory.html">相簿</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="home-main" id="main-content" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <h1 class="hero__title" id="hero-title">把回憶，掛上聖誕樹</h1>
+        <p class="hero__description">把冬夜的星光，和那些一起笑過的時光，留在這裡。</p>
+        <div class="interaction-hint" hidden>
+          <p id="tree-instructions">
+            <span class="interaction-hint__mouse">按住滑鼠右鍵，移到亮點看照片，放開後粒子聚回。</span>
+            <span class="interaction-hint__touch">輕觸或左右滑動散開粒子，再點亮點。</span>
+          </p>
+          <button class="interaction-hint__start" type="button" aria-describedby="tree-keyboard-instructions" aria-controls="tree-sparks">鍵盤探索 <span aria-hidden="true">↘</span></button>
+          <span id="tree-keyboard-instructions" hidden>方向鍵切換亮點，按 Enter 看照片，按 Escape 收起。</span>
+        </div>
+        <p class="completion-message" role="status"></p>
+      </div>
+      <section class="particle-tree" aria-label="冰藍與紫色星光構成的聖誕樹">
+        <img class="particle-tree__art" src="./img/hero-particle-atmosphere.webp" width="1280" height="1160" alt="">
+        <canvas class="particle-tree__canvas" aria-hidden="true"></canvas>
+        <div class="particle-tree__sparks" id="tree-sparks" role="group" aria-label="可探索的星光" hidden></div>
+        <figure class="particle-tree__photo" id="tree-photo" hidden inert>
+          <button class="particle-tree__close" type="button" aria-label="關閉照片" aria-describedby="tree-photo-caption">×</button>
+          <figcaption class="particle-tree__caption" id="tree-photo-caption"></figcaption>
+        </figure>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner container">
+      <p>鳴空 <span lang="en">mimgkong</span></p>
+    </div>
+  </footer>
+</body>
+</html>
