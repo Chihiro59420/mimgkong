@@ -5,8 +5,8 @@
 
 本實作計畫依據最新 `PRD.md`，規劃鳴空 mimgkong 的三頁節日形象官網：
 
-- `index.html`：節日互動裝置。
-- `music christmas tree.html`：音樂聖誕樹與歌單。
+- `index.html`：音樂聖誕樹首頁與歌單。
+- `christmas-tree.html`：原版節日互動裝置。
 - `memory.html`：相簿。
 
 本階段只規劃專案結構、頁面架構、樣式系統、互動模組、圖片素材與驗收方式。
@@ -28,8 +28,9 @@
 ```text
 mimgkong/
 ├── index.html
-├── music christmas tree.html
+├── christmas-tree.html
 ├── memory.html
+├── music christmas tree.html（導向首頁）
 ├── style.css
 ├── script.js
 ├── audio/
@@ -47,20 +48,20 @@ mimgkong/
 
 ### 1.1 根目錄檔案職責
 
-#### `index.html`
+#### `christmas-tree.html`
 
 負責：
 
-- 節日互動裝置頁面。
+- 原版節日互動裝置頁面。
 - 首頁主標題與引導文字。
 - 粒子照片聖誕樹容器。
 - 互動提示。
 - 30 秒完成狀態容器。
 - 導向相簿的連結。
 
-#### `music christmas tree.html`
+#### `index.html`
 
-沿用首頁的粒子樹與照片互動，並透過歌單播放本機音檔。每首歌的音檔與封面分別放在 `audio/` 和 `img/music-covers/`。
+沿用原版的粒子樹與照片互動，並透過歌單播放本機音檔。每首歌的音檔與封面分別放在 `audio/` 和 `img/music-covers/`。
 
 #### `memory.html`
 
@@ -272,15 +273,15 @@ mimgkong/
 
 ## 4. 三個分頁的區塊拆解
 
-### 4.1 `index.html` 區塊階層
+### 4.1 `christmas-tree.html` 區塊階層
 
 ```text
-index.html
+christmas-tree.html
 ├── header
 │   └── nav
 │       ├── 鳴空 mimgkong 品牌識別
-│       ├── 節日互動裝置
 │       ├── 音樂聖誕樹
+│       ├── 節日互動裝置
 │       └── 相簿
 ├── main
 │   ├── section.hero
@@ -342,8 +343,8 @@ memory.html
 ├── header
 │   └── nav
 │       ├── 鳴空 mimgkong 品牌識別
-│       ├── 節日互動裝置
 │       ├── 音樂聖誕樹
+│       ├── 節日互動裝置
 │       └── 相簿
 ├── main
 │   ├── section.page-hero
@@ -364,12 +365,13 @@ memory.html
 - 第一版不提供登入、上傳、編輯或刪除。
 - 相簿內容由開發者直接更新專案內的靜態素材與頁面。
 
-### 4.3 `music christmas tree.html` 音樂聖誕樹
+### 4.3 `index.html` 音樂聖誕樹首頁
 
 - 桌機左側放可捲動的歌單，右側保留完整粒子樹。窄螢幕可由首屏跳至樹下方的歌單。
 - 歌單以靜態 HTML 配對本機音檔、唱片封面和顯示曲名，供使用者進頁後自由點選。
 - 歌單使用一個原生 audio 元件，支援播放、暫停、上一首、下一首和進度調整。曲目結束時接續下一首，最後一首結束後停住。
 - 播放狀態與粒子探索各自運作。離開音樂頁時暫停。
+- 舊音樂頁 `music christmas tree.html` 會轉到首頁。
 
 ## 5. 共用 Navbar 結構與 class 命名規範
 
@@ -383,8 +385,8 @@ header
     ├── 品牌識別區
     ├── 手機版選單按鈕
     └── 導覽連結清單
-        ├── 節日互動裝置連結
         ├── 音樂聖誕樹連結
+        ├── 節日互動裝置連結
         └── 相簿連結
 ```
 
@@ -394,8 +396,8 @@ header
 
 | 導覽名稱 | 相對路徑 |
 | --- | --- |
-| 節日互動裝置 | `./index.html` |
-| 音樂聖誕樹 | `./music%20christmas%20tree.html` |
+| 音樂聖誕樹 | `./index.html` |
+| 節日互動裝置 | `./christmas-tree.html` |
 | 相簿 | `./memory.html` |
 
 共用資源路徑：
@@ -467,13 +469,11 @@ header
 
 `index.html`：
 
-- 「節日互動裝置」使用 `is-active`。
-- 設定 `aria-current="page"`。
-- 「相簿」不可顯示 active。
-
-`music christmas tree.html`：
-
 - 「音樂聖誕樹」使用 `is-active`，並設定 `aria-current="page"`。
+
+`christmas-tree.html`：
+
+- 「節日互動裝置」使用 `is-active`，並設定 `aria-current="page"`。
 
 `memory.html`：
 
@@ -651,7 +651,8 @@ memory-101.webp
 
 ### 9.1 檔案結構
 
-- [ ] 網站使用 `index.html`、`music christmas tree.html`、`memory.html`、共用樣式與腳本，以及 `img/`、`audio/` 靜態素材。
+- [ ] 網站使用 `index.html`、`christmas-tree.html`、`memory.html`、共用樣式與腳本，以及 `img/`、`audio/` 靜態素材。
+- [ ] 舊的 `music christmas tree.html` 可導向音樂聖誕樹首頁。
 - [ ] 沒有 `package.json`。
 - [ ] 沒有 `node_modules/`。
 - [ ] 沒有 Vue、React、Next.js、Vite、Tailwind 或其他框架檔案。

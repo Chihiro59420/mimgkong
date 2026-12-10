@@ -40,8 +40,8 @@
 
 第一版包含：
 
-- `index.html`：節日互動裝置。
-- `music christmas tree.html`：音樂聖誕樹，提供同樣的粒子互動與可播放的歌單。
+- `index.html`：音樂聖誕樹首頁，提供粒子互動與可播放的歌單。
+- `christmas-tree.html`：原版節日互動裝置。
 - `memory.html`：相簿。
 - 共用 `style.css`。
 - 共用 `script.js`。
@@ -216,13 +216,11 @@ sans-serif
 ```text
 鳴空 mimgkong
 ├── index.html
-│   ├── 導覽列
-│   ├── 開場標題
-│   ├── 粒子照片聖誕樹互動區
-│   └── 操作提示
-├── music christmas tree.html
 │   ├── 粒子照片聖誕樹互動區
 │   └── 歌單與播放控制
+├── christmas-tree.html
+│   ├── 粒子照片聖誕樹互動區
+│   └── 操作提示
 └── memory.html
     ├── 導覽列
     ├── 相簿標題與簡短介紹
@@ -252,16 +250,16 @@ body
 - 相同頁尾結構。
 - 一致的按鈕、文字與互動狀態。
 
-### 4.3 `index.html` 節日互動裝置
+### 4.3 `christmas-tree.html` 節日互動裝置
 
 #### 區塊階層
 
 ```text
-index.html
+christmas-tree.html
 ├── header
 │   └── nav
-│       ├── 節日互動裝置
 │       ├── 音樂聖誕樹
+│       ├── 節日互動裝置
 │       └── 相簿
 ├── main
 │   ├── section.hero
@@ -332,8 +330,8 @@ index.html
 memory.html
 ├── header
 │   └── nav
-│       ├── 節日互動裝置
 │       ├── 音樂聖誕樹
+│       ├── 節日互動裝置
 │       └── 相簿
 ├── main
 │   ├── section.page-hero
@@ -351,7 +349,7 @@ memory.html
 - 顯示 100 張以上預先放入專案的回憶照片。
 - 以簡潔的照片網格展示圖片，每張照片提供有意義的替代文字。
 - 使用者可捲動頁面瀏覽全部照片。
-- 頁面需提供返回 `index.html` 的連結。
+- 底部連結返回 `christmas-tree.html`，共用導覽可返回音樂首頁。
 - 第一版不提供登入、上傳、編輯或刪除功能。
 - 相簿內容由開發者直接更新專案內的靜態素材與頁面。
 
@@ -360,13 +358,14 @@ memory.html
 - 桌機版以多欄排列照片，手機版使用單欄。
 - 照片間距一致，圖片隨容器縮放並維持原始長寬比。
 
-### 4.5 `music christmas tree.html` 音樂聖誕樹
+### 4.5 `index.html` 音樂聖誕樹首頁
 
 - 沿用節日互動裝置的粒子樹、照片探索、拍立得放大、觸控操作與完成提示。
 - 桌機歌單置於左側操作提示下方，窄螢幕改放樹下方並提供跳轉連結。
 - 歌單每列顯示歌曲名稱與對應的圓形唱片封面，於進入頁面時即可選曲播放。
 - 提供播放、暫停、上一首、下一首、進度與定位。播放中的曲目需有可辨識的狀態。
 - 切換照片時繼續播放，離開音樂頁時暫停。歌單同一時間播放一首歌曲。
+- 舊音樂頁 `music christmas tree.html` 會轉到首頁。
 
 ### 4.6 跨頁導覽 active 規範
 
@@ -374,14 +373,14 @@ memory.html
 
 | 導覽項目 | 相對路徑 |
 | --- | --- |
-| 節日互動裝置 | `./index.html` |
-| 音樂聖誕樹 | `./music%20christmas%20tree.html` |
+| 音樂聖誕樹 | `./index.html` |
+| 節日互動裝置 | `./christmas-tree.html` |
 | 相簿 | `./memory.html` |
 
 active 規範：
 
-1. `index.html` 的「節日互動裝置」必須顯示 active。
-2. `music christmas tree.html` 顯示「音樂聖誕樹」為 active，`memory.html` 顯示「相簿」為 active。
+1. `index.html` 的「音樂聖誕樹」必須顯示 active。
+2. `christmas-tree.html` 顯示「節日互動裝置」為 active，`memory.html` 顯示「相簿」為 active。
 3. 同一時間只能有一個 active 導覽項目。
 4. active 項目需加上 `is-active` class。
 5. active 項目需設定 `aria-current="page"`。
@@ -451,8 +450,9 @@ active 規範：
 
 ```text
 index.html
-music christmas tree.html
+christmas-tree.html
 memory.html
+music christmas tree.html
 style.css
 script.js
 img/
@@ -741,7 +741,7 @@ audio/
 
 #### 頁面與導覽
 
-- [ ] `index.html`、`music christmas tree.html` 與 `memory.html` 均可直接開啟。
+- [ ] `index.html`、`christmas-tree.html` 與 `memory.html` 均可直接開啟，且舊音樂頁會轉到首頁。
 - [ ] 三頁均使用共用 `style.css`。
 - [ ] 三頁均使用共用 `script.js`。
 - [ ] 三頁導覽項目名稱與順序一致。

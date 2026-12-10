@@ -3,143 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="挑一首喜歡的歌，在鳴空 mimgkong 的粒子聖誕樹中探索朋友的照片與回憶。">
+  <meta http-equiv="refresh" content="0; url=./index.html">
   <title>音樂聖誕樹｜鳴空 mimgkong</title>
   <link rel="stylesheet" href="./style.css">
-  <script src="./script.js" defer></script>
 </head>
-<body class="page-home">
-  <a class="skip-link" href="#main-content">跳到主要內容</a>
-  <header class="site-header">
-    <div class="site-header__inner container">
-      <nav class="site-nav" aria-label="主要導覽">
-        <a class="site-brand" href="./index.html" aria-label="鳴空 mimgkong 首頁">
-          <span class="site-brand__mark" aria-hidden="true">✦</span>
-          <span class="site-brand__name">鳴空 <span lang="en">mimgkong</span></span>
-        </a>
-        <button class="site-nav__toggle" type="button" aria-controls="site-nav-links" aria-expanded="false" aria-label="開啟選單" hidden>
-          <span class="site-nav__icon" aria-hidden="true"></span>
-        </button>
-        <ul class="site-nav__list" id="site-nav-links">
-          <li class="site-nav__item"><a class="site-nav__link" href="./index.html">節日互動裝置</a></li>
-          <li class="site-nav__item"><a class="site-nav__link active is-active" href="./music%20christmas%20tree.html" aria-current="page">音樂聖誕樹</a></li>
-          <li class="site-nav__item"><a class="site-nav__link" href="./memory.html">相簿</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main class="home-main" id="main-content" tabindex="-1">
-    <section class="hero music-hero" aria-labelledby="hero-title">
-      <div class="hero__copy">
-        <h1 class="hero__title" id="hero-title">音樂聖誕樹</h1>
-        <p class="hero__description">挑一首喜歡的歌，再去星光裡找回憶。</p>
-        <p class="interaction-hint" hidden>
-          <span class="interaction-hint__mouse">按住左鍵探索亮點，移到照片上放大，放開後粒子聚回。</span>
-          <span class="interaction-hint__touch">輕觸或左右滑動散開粒子，再點亮點。</span>
-        </p>
-        <a class="music-hero__playlist-link" href="#music-playlist">前往歌單 <span aria-hidden="true">↓</span></a>
-        <p class="completion-message" role="status"></p>
-      </div>
-      <section class="particle-tree" aria-label="冰藍與紫色星光構成的聖誕樹">
-        <img class="particle-tree__art" src="./img/hero-particle-atmosphere.webp" width="1280" height="1160" alt="">
-        <canvas class="particle-tree__canvas" aria-hidden="true"></canvas>
-        <div class="particle-tree__sparks" id="tree-sparks" aria-hidden="true" hidden></div>
-        <figure class="particle-tree__photo" id="tree-photo" hidden inert>
-          <button class="particle-tree__close" type="button" aria-label="關閉照片" aria-describedby="tree-photo-caption">×</button>
-          <figcaption class="particle-tree__caption" id="tree-photo-caption"></figcaption>
-        </figure>
-      </section>
-
-      <section class="music-playlist" id="music-playlist" aria-labelledby="music-playlist-title" tabindex="-1">
-        <h2 class="music-playlist__title" id="music-playlist-title">歌單</h2>
-        <ul class="music-playlist__tracks" role="list">
-          <li>
-            <button class="music-track" type="button" data-audio="./audio/song-01.mp3.mp3">
-              <span class="music-track__cover"><img src="./img/music-covers/song-01.mp3.png" width="1080" height="1350" alt="" decoding="async"></span>
-              <span class="music-track__title">於深空見證的</span>
-              <span class="music-icon music-icon--play" aria-hidden="true"></span>
-            </button>
-          </li>
-          <li>
-            <button class="music-track" type="button" data-audio="./audio/song-02.mp3.mp3">
-              <span class="music-track__cover"><img src="./img/music-covers/song-02.mp3.png" width="1080" height="1350" alt="" decoding="async"></span>
-              <span class="music-track__title">奔赴超無限</span>
-              <span class="music-icon music-icon--play" aria-hidden="true"></span>
-            </button>
-          </li>
-          <li>
-            <button class="music-track" type="button" data-audio="./audio/song-03.mp3.mp3">
-              <span class="music-track__cover"><img src="./img/music-covers/song-03.mp3.png" width="1080" height="1350" alt="" decoding="async"></span>
-              <span class="music-track__title">璀璨冒險人</span>
-              <span class="music-icon music-icon--play" aria-hidden="true"></span>
-            </button>
-          </li>
-          <li>
-            <button class="music-track" type="button" data-audio="./audio/song-04.mp3.mp3">
-              <span class="music-track__cover"><img src="./img/music-covers/song-04.mp3.png" width="1080" height="1350" alt="" loading="lazy" decoding="async"></span>
-              <span class="music-track__title">曲目 04</span>
-              <span class="music-icon music-icon--play" aria-hidden="true"></span>
-            </button>
-          </li>
-          <li>
-            <button class="music-track" type="button" data-audio="./audio/song-05.mp3.mp3">
-              <span class="music-track__cover"><img src="./img/music-covers/song-05.mp3.png" width="1080" height="1350" alt="" loading="lazy" decoding="async"></span>
-              <span class="music-track__title">野心家</span>
-              <span class="music-icon music-icon--play" aria-hidden="true"></span>
-            </button>
-          </li>
-          <li>
-            <button class="music-track" type="button" data-audio="./audio/song-06.mp3.mp3">
-              <span class="music-track__cover"><img src="./img/music-covers/song-06.mp3.png" width="1080" height="1350" alt="" loading="lazy" decoding="async"></span>
-              <span class="music-track__title">曲目 06</span>
-              <span class="music-icon music-icon--play" aria-hidden="true"></span>
-            </button>
-          </li>
-          <li>
-            <button class="music-track" type="button" data-audio="./audio/song-07.mp3.mp3">
-              <span class="music-track__cover"><img src="./img/music-covers/song-07.mp3.png" width="1080" height="1350" alt="" loading="lazy" decoding="async"></span>
-              <span class="music-track__title">萬有引力</span>
-              <span class="music-icon music-icon--play" aria-hidden="true"></span>
-            </button>
-          </li>
-          <li>
-            <button class="music-track" type="button" data-audio="./audio/song-08.mp3.mp3">
-              <span class="music-track__cover"><img src="./img/music-covers/song-08.mp3.png" width="1080" height="1350" alt="" loading="lazy" decoding="async"></span>
-              <span class="music-track__title">一路生花</span>
-              <span class="music-icon music-icon--play" aria-hidden="true"></span>
-            </button>
-          </li>
-        </ul>
-
-        <div class="music-playlist__player" role="group" aria-label="播放控制">
-          <div class="music-playlist__timeline">
-            <span class="music-playlist__elapsed" aria-hidden="true">0:00</span>
-            <input class="music-playlist__progress" type="range" min="0" max="1" step="0.1" value="0" aria-label="播放進度" disabled>
-            <span class="music-playlist__duration" aria-hidden="true">–:––</span>
-          </div>
-          <div class="music-playlist__controls">
-            <button class="music-control music-playlist__previous" type="button" aria-label="上一首">
-              <span class="music-icon music-icon--previous" aria-hidden="true"></span>
-            </button>
-            <button class="music-control music-control--primary music-playlist__play" type="button" aria-label="播放">
-              <span class="music-icon music-icon--play" aria-hidden="true"></span>
-            </button>
-            <button class="music-control music-playlist__next" type="button" aria-label="下一首">
-              <span class="music-icon music-icon--next" aria-hidden="true"></span>
-            </button>
-          </div>
-          <p class="music-playlist__status" role="status"></p>
-        </div>
-        <audio class="music-playlist__audio" preload="none"></audio>
-      </section>
-    </section>
+<body>
+  <main class="container page-hero">
+    <h1 class="page-hero__title">音樂聖誕樹</h1>
+    <p class="page-hero__description"><a href="./index.html">開啟音樂聖誕樹首頁</a></p>
   </main>
-
-  <footer class="site-footer">
-    <div class="site-footer__inner container">
-      <p>鳴空 <span lang="en">mimgkong</span></p>
-    </div>
-  </footer>
 </body>
 </html>
