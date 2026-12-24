@@ -3,10 +3,9 @@
 
 ## 0. 計畫目的與實作邊界
 
-本實作計畫依據最新 `PRD.md`，規劃鳴空 mimgkong 的三頁節日形象官網：
+本實作計畫依據最新 `PRD.md`，規劃鳴空 mimgkong 的兩頁節日形象官網：
 
 - `index.html`：音樂聖誕樹首頁與歌單。
-- `christmas-tree.html`：原版節日互動裝置。
 - `memory.html`：相簿。
 
 本階段只規劃專案結構、頁面架構、樣式系統、互動模組、圖片素材與驗收方式。
@@ -28,9 +27,7 @@
 ```text
 mimgkong/
 ├── index.html
-├── christmas-tree.html
 ├── memory.html
-├── music christmas tree.html（導向首頁）
 ├── style.css
 ├── script.js
 ├── audio/
@@ -48,20 +45,16 @@ mimgkong/
 
 ### 1.1 根目錄檔案職責
 
-#### `christmas-tree.html`
+#### `index.html`
 
 負責：
 
-- 原版節日互動裝置頁面。
 - 首頁主標題與引導文字。
 - 粒子照片聖誕樹容器。
 - 互動提示。
 - 30 秒完成狀態容器。
 - 導向相簿的連結。
-
-#### `index.html`
-
-沿用原版的粒子樹與照片互動，並透過歌單播放本機音檔。每首歌的音檔與封面分別放在 `audio/` 和 `img/music-covers/`。
+- 歌單與播放控制。音檔與封面分別放在 `audio/` 和 `img/music-covers/`。
 
 #### `memory.html`
 
@@ -69,7 +62,7 @@ mimgkong/
 
 - 相簿標題與簡短介紹。
 - 展示 100 張以上照片的相簿網格。
-- 返回節日互動裝置的連結。
+- 返回音樂聖誕樹首頁的連結。
 
 #### `style.css`
 
@@ -271,17 +264,16 @@ mimgkong/
 - 保留必要的狀態轉換。
 - 不影響導覽、照片瀏覽與頁面閱讀。
 
-## 4. 三個分頁的區塊拆解
+## 4. 首頁與相簿的區塊拆解
 
-### 4.1 `christmas-tree.html` 區塊階層
+### 4.1 `index.html` 音樂聖誕樹首頁
 
 ```text
-christmas-tree.html
+index.html
 ├── header
 │   └── nav
 │       ├── 鳴空 mimgkong 品牌識別
 │       ├── 音樂聖誕樹
-│       ├── 節日互動裝置
 │       └── 相簿
 ├── main
 │   ├── section.hero
@@ -294,10 +286,10 @@ christmas-tree.html
 │   │   ├── 拍立得照片
 │   │   ├── 8–12 字照片短語
 │   │   └── 30 秒完成提示
-│   └── section.interaction-hint
-│       ├── 按住滑鼠左鍵提示
-│       ├── 靠近發光粒子提示
-│       └── 探索拍立得提示
+│   ├── 互動提示
+│   └── section.music-playlist
+│       ├── 曲目與封面
+│       └── 播放控制
 └── footer
 ```
 
@@ -336,6 +328,13 @@ christmas-tree.html
 └── 操作超過 30 秒後顯示節日提示
 ```
 
+#### 歌單與播放控制
+
+- 桌機左側放可捲動的歌單，右側保留完整粒子樹。窄螢幕可由首屏跳至樹下方的歌單。
+- 歌單以靜態 HTML 配對本機音檔、唱片封面和顯示曲名，供使用者進頁後自由點選。
+- 歌單使用一個原生 audio 元件，支援播放、暫停、上一首、下一首和進度調整。首頁嘗試播放 LaLaLand。若瀏覽器要求先互動，可點一下螢幕或按播放鍵啟動。曲目播完後停在該曲，訪客自行選曲。
+- 播放狀態與粒子探索各自運作。離開音樂頁時暫停。
+
 ### 4.2 `memory.html` 相簿區塊階層
 
 ```text
@@ -344,7 +343,6 @@ memory.html
 │   └── nav
 │       ├── 鳴空 mimgkong 品牌識別
 │       ├── 音樂聖誕樹
-│       ├── 節日互動裝置
 │       └── 相簿
 ├── main
 │   ├── section.page-hero
@@ -353,7 +351,7 @@ memory.html
 │   ├── section.photo-gallery
 │   │   └── 100 張以上照片的網格
 │   └── section.back-to-interactive
-│       └── 回到節日互動裝置連結
+│       └── 回到音樂聖誕樹連結
 └── footer
 ```
 
@@ -365,19 +363,11 @@ memory.html
 - 第一版不提供登入、上傳、編輯或刪除。
 - 相簿內容由開發者直接更新專案內的靜態素材與頁面。
 
-### 4.3 `index.html` 音樂聖誕樹首頁
-
-- 桌機左側放可捲動的歌單，右側保留完整粒子樹。窄螢幕可由首屏跳至樹下方的歌單。
-- 歌單以靜態 HTML 配對本機音檔、唱片封面和顯示曲名，供使用者進頁後自由點選。
-- 歌單使用一個原生 audio 元件，支援播放、暫停、上一首、下一首和進度調整。首頁嘗試播放 LaLaLand。若瀏覽器要求先互動，可點一下螢幕或按播放鍵啟動。曲目播完後停在該曲，訪客自行選曲。
-- 播放狀態與粒子探索各自運作。離開音樂頁時暫停。
-- 舊音樂頁 `music christmas tree.html` 會轉到首頁。
-
 ## 5. 共用 Navbar 結構與 class 命名規範
 
 ### 5.1 共用 Navbar 語意結構
 
-三頁皆使用以下共用結構概念：
+兩頁皆使用以下共用結構概念：
 
 ```text
 header
@@ -386,7 +376,6 @@ header
     ├── 手機版選單按鈕
     └── 導覽連結清單
         ├── 音樂聖誕樹連結
-        ├── 節日互動裝置連結
         └── 相簿連結
 ```
 
@@ -397,7 +386,6 @@ header
 | 導覽名稱 | 相對路徑 |
 | --- | --- |
 | 音樂聖誕樹 | `./index.html` |
-| 節日互動裝置 | `./christmas-tree.html` |
 | 相簿 | `./memory.html` |
 
 共用資源路徑：
@@ -471,15 +459,10 @@ header
 
 - 「音樂聖誕樹」使用 `is-active`，並設定 `aria-current="page"`。
 
-`christmas-tree.html`：
-
-- 「節日互動裝置」使用 `is-active`，並設定 `aria-current="page"`。
-
 `memory.html`：
 
 - 「相簿」使用 `is-active`。
 - 設定 `aria-current="page"`。
-- 「節日互動裝置」不可顯示 active。
 
 共同規範：
 
@@ -651,8 +634,7 @@ memory-101.webp
 
 ### 9.1 檔案結構
 
-- [ ] 網站使用 `index.html`、`christmas-tree.html`、`memory.html`、共用樣式與腳本，以及 `img/`、`audio/` 靜態素材。
-- [ ] 舊的 `music christmas tree.html` 可導向音樂聖誕樹首頁。
+- [ ] 網站使用 `index.html`、`memory.html`、共用樣式與腳本，以及 `img/`、`audio/` 靜態素材。
 - [ ] 沒有 `package.json`。
 - [ ] 沒有 `node_modules/`。
 - [ ] 沒有 Vue、React、Next.js、Vite、Tailwind 或其他框架檔案。
@@ -662,8 +644,8 @@ memory-101.webp
 
 - [ ] `index.html` 可連結至 `memory.html`。
 - [ ] `memory.html` 可連結回 `index.html`。
-- [ ] 三頁使用相同 Navbar。
-- [ ] 三頁使用正確相對路徑。
+- [ ] 兩頁使用相同 Navbar。
+- [ ] 兩頁使用正確相對路徑。
 - [ ] 當前頁面只有一個 active 導覽項目。
 - [ ] active 導覽項目包含 `aria-current="page"`。
 - [ ] 手機版 Navbar 可正常開合。
@@ -691,7 +673,7 @@ memory-101.webp
 - [ ] 每張照片皆有適當的替代文字。
 - [ ] 桌機版與手機版均可捲動瀏覽完整內容。
 - [ ] 頁面沒有登入、上傳、編輯或刪除功能。
-- [ ] 可返回節日互動裝置。
+- [ ] 可返回音樂聖誕樹首頁。
 
 ### 9.5 RWD 與無障礙
 
