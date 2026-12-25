@@ -3,17 +3,29 @@
   if (!navigation) return;
 
   const toggle = navigation.querySelector(".site-nav__toggle");
+  if (!toggle) return;
+
   const list = document.getElementById(toggle.getAttribute("aria-controls"));
+  if (!list) return;
+
   const links = list.querySelectorAll(".site-nav__link");
   const desktop = window.matchMedia("(min-width: 769px)");
 
   function pageName(url) {
-    return url.pathname.split("/").pop() || "index.html";
+    const fileName = url.pathname.split("/").pop() || "index.html";
+    try {
+      return decodeURIComponent(fileName);
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error;
+      return fileName;
+    }
   }
 
   function initializeActiveLink() {
     const currentPage = pageName(window.location);
     const activeLink = Array.from(links).find((link) => pageName(new URL(link.href)) === currentPage);
+    if (!activeLink) return;
+
 
     links.forEach((link) => {
       const isCurrentPage = link === activeLink;
@@ -48,17 +60,18 @@
   }
 
   function syncMenuToViewport() {
-    if (desktop.matches && document.activeElement === toggle) {
-      (list.querySelector('[aria-current="page"]') || links[0]).focus();
+    if (desktop.matches) {
+      navigation.classList.remove("site-nav--collapsed");
+      if (document.activeElement === toggle) {
+        (list.querySelector('[aria-current="page"]') || links[0]).focus();
+      }
+      toggle.hidden = true;
+    } else {
+      toggle.hidden = false;
+      if (list.contains(document.activeElement)) toggle.focus();
+      navigation.classList.add("site-nav--collapsed");
     }
-
-    const focusWasOnLink = list.contains(document.activeElement);
-    toggle.hidden = desktop.matches;
     setMenuOpen(false);
-
-    if (!desktop.matches && focusWasOnLink) {
-      toggle.focus();
-    }
   }
 
   toggle.addEventListener("click", () => setMenuOpen(!isOpen()));
@@ -73,11 +86,11 @@
     event.preventDefault();
     closeMenu({ restoreFocus: true });
   });
+  desktop.addEventListener("change", syncMenuToViewport);
 
   initializeActiveLink();
   navigation.classList.add("site-nav--ready");
   syncMenuToViewport();
-  desktop.addEventListener("change", syncMenuToViewport);
 })();
 
 (() => {

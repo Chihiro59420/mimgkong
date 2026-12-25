@@ -40,11 +40,10 @@
     │       └── cats/
     │           ├── cat-01.glb
     │           └── cat-02.glb 至 cat-21.glb
-    ├── audio/
-    │   ├── 既有歌單音檔
-    │   └── new-year/
-    │       └── cat-meow.mp3
-    └── mimgkong webp 200kb圖片/
+    └── audio/
+        ├── 既有歌單音檔
+        └── new-year/
+            └── cat-meow.mp3
 
 ### 1.2 檔案與服務職責
 

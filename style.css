@@ -15,6 +15,11 @@
   --color-shadow: rgb(6 12 37 / 48%);
   --color-halo: rgb(108 99 255 / 24%);
   --color-stage: #080f27;
+  --color-new-year-sakura: #e9afc2;
+  --color-new-year-sand: #f8f1e5;
+  --color-new-year-moss: #879b72;
+  --color-new-year-night: #101522;
+  --color-new-year-ink: #2b2625;
 
   --font-heading: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
   --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -201,6 +206,22 @@ img {
   list-style: none;
 }
 
+.site-nav--collapsed .site-nav__list {
+  position: absolute;
+  inset-block-start: calc(100% + 0.35rem);
+  inset-inline: 0;
+  display: none;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-overlay);
+  box-shadow: 0 0.9rem 1.8rem var(--color-shadow);
+}
+
+.site-nav--collapsed .site-nav__list.is-open {
+  display: grid;
+}
+
 .site-nav__link {
   display: flex;
   min-block-size: 2.75rem;
@@ -228,7 +249,8 @@ img {
 }
 
 .home-main,
-.gallery-main {
+.gallery-main,
+.new-year-main {
   flex: 1;
 }
 
@@ -827,6 +849,120 @@ img {
   padding-block: 2.25rem 3.5rem;
 }
 
+.page-new-year {
+  --color-text: var(--color-new-year-sand);
+  --color-text-muted: #cec4c2;
+  --color-highlight: var(--color-new-year-sakura);
+  --color-border: rgb(233 175 194 / 22%);
+  --color-overlay: #1c212d;
+  --color-shadow: rgb(8 10 16 / 60%);
+  --color-halo: rgb(233 175 194 / 14%);
+  background:
+    radial-gradient(ellipse at 84% 10%, var(--color-halo), transparent 46rem),
+    radial-gradient(ellipse at 12% 80%, rgb(135 155 114 / 12%), transparent 35rem),
+    var(--color-new-year-night);
+}
+
+.page-new-year .skip-link {
+  color: var(--color-new-year-ink);
+}
+
+.new-year-main {
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 6vw, 5.5rem);
+}
+
+.new-year-garden {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 4rem);
+}
+
+.new-year-garden__intro h1 {
+  font: 800 clamp(2.75rem, 6vw, 5rem) / 1.16 var(--font-heading);
+  letter-spacing: 0.05em;
+}
+
+.new-year-garden__intro p {
+  max-inline-size: 22rem;
+  margin-block-start: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.new-year-garden__link {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.6rem;
+  margin-block-start: 1.4rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: 0.5rem;
+  background: var(--color-new-year-sand);
+  color: var(--color-new-year-ink);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color var(--transition-fast);
+}
+
+.new-year-garden__link:hover {
+  background: var(--color-highlight);
+}
+
+.new-year-placeholder {
+  display: grid;
+  min-inline-size: 0;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-photo);
+  background:
+    radial-gradient(ellipse at 70% 18%, var(--color-halo), transparent 75%),
+    repeating-linear-gradient(135deg, transparent 0 11px, rgb(248 241 229 / 5%) 11px 13px),
+    var(--color-overlay);
+}
+
+.new-year-placeholder figcaption {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-new-year-night);
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+.new-year-placeholder--garden {
+  aspect-ratio: 3 / 4;
+  border-color: var(--color-new-year-moss);
+}
+
+.new-year-main__panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-block-start: clamp(2.5rem, 5vw, 4rem);
+}
+
+.new-year-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-photo);
+  background: var(--color-new-year-night);
+  scroll-margin-block-start: 1rem;
+}
+
+.new-year-panel h2 {
+  margin: 0;
+  font: 800 1.35rem / 1.35 var(--font-heading);
+}
+
+.new-year-panel p {
+  color: var(--color-text-muted);
+}
+
 .site-footer__inner {
   display: flex;
   align-items: center;
@@ -848,20 +984,12 @@ img {
 }
 
 @media (width < 769px) {
-  .site-nav--ready .site-nav__list {
-    position: absolute;
-    inset-block-start: calc(100% + 0.35rem);
-    inset-inline: 0;
-    display: none;
-    padding: 0.45rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    background: var(--color-overlay);
-    box-shadow: 0 0.9rem 1.8rem var(--color-shadow);
+  .page-home .site-header:not(:has(.site-nav--ready)) {
+    position: relative;
   }
 
-  .site-nav--ready .site-nav__list.is-open {
-    display: grid;
+  .page-home .site-header:not(:has(.site-nav--ready)) + .home-main .hero__copy {
+    margin-block-start: 1.25rem;
   }
 
   .site-nav__link {
@@ -876,6 +1004,14 @@ img {
 
   .site-nav__list {
     gap: 2rem;
+  }
+
+  .new-year-placeholder--garden {
+    aspect-ratio: 16 / 9;
+  }
+
+  .new-year-main__panels {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .hero__copy {
@@ -905,6 +1041,10 @@ img {
 }
 
 @media (min-width: 960px) {
+  .new-year-garden {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
   .music-hero {
     grid-template-rows: auto 1fr;
   }
